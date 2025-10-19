@@ -13,6 +13,8 @@ class CategorySerializer (serializers.ModelSerializer):
         model = Category
         fields = '__all__'
 
+
+
 class ProductSerializer (serializers.ModelSerializer):
 
     supplier = SupplierSerializer (read_only = True)

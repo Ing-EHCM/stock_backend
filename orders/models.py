@@ -33,9 +33,17 @@ class Order (models.Model) :
         verbose_name= "Expected date"
     )
 
+    STATUS_CHOICES = [
+        ('delivered', 'Delivered'),
+        ('returned', 'Returned'),
+        ('delayed', 'Delayed'),
+        ('confirmed', 'Confirmed'),
+    ]
+
     status = models.CharField(
         verbose_name="Status",
         max_length=20,
+        choices= STATUS_CHOICES,
         default='Confirmed'
     )
 
@@ -79,3 +87,10 @@ class Order (models.Model) :
         related_name='supplier_order'
     )
 
+    class Meta :
+        verbose_name = 'Order'
+        verbose_name_plural = 'Orders'
+        ordering = ['-created_at']
+
+    def __str__ (self):
+        return self.order_date
