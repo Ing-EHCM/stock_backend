@@ -15,6 +15,10 @@ class Category (models.Model):
         verbose_name = 'Category'
         verbose_name_plural = 'Categories'
         ordering = ['-id']
+    
+    def __str__ (self):
+        return self.name
+
 
 
 class Product (models.Model):
@@ -80,10 +84,14 @@ class Product (models.Model):
     supplier = models.ForeignKey(
         Supplier,
         on_delete=models.CASCADE,
-        related_name='product_supplier'
+        related_name='product'
     )
 
     class Meta :
         verbose_name = 'Product'
         verbose_name_plural = 'Products'
         ordering = ['-created_at']
+    
+    def __str__ (self) :
+        return self.name
+    

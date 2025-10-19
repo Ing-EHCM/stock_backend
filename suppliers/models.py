@@ -43,3 +43,6 @@ class Supplier(models.Model):
         verbose_name = "Supplier"
         verbose_name_plural = "Suppliers"
         ordering = ['-id']
+
+    def __str__ (self):
+        return self.name
