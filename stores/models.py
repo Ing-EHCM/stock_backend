@@ -6,7 +6,6 @@ class Store (models.Model):
 
     name = models.CharField(
         max_length= 50,
-        default='QGSM',
         verbose_name='Name'
     )
 
@@ -30,3 +29,11 @@ class Store (models.Model):
         verbose_name='Update date',
     )
 
+
+    class Meta :
+        verbose_name = 'Store'
+        verbose_name_plural = 'Stores'
+        ordering = ['-created_at']
+
+    def __str__ (self):
+        return self.name
