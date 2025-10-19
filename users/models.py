@@ -11,3 +11,10 @@ class CustomerUser (AbstractUser):
     def save(self, *args, **kwargs) :
         self.set_password(self.password)
         super().save(*args, **kwargs)
+
+    class Meta :
+        verbose_name = 'User'
+        verbose_name_plural = 'Users'
+        ordering = ['-id']
+    
+    
