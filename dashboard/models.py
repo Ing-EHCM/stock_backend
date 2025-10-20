@@ -6,14 +6,15 @@ class Dashboard(models.Model):
     pass
 
 # Nombre de ventes
-
-#revenu/profit des ventes
 # nombre d'achat
+# revenu/profit des ventes
 # Coût des achats
 # Quantité en stock
 # Quantité en commande 
-#Nombre de fournisseurs
+# Nombre de fournisseurs
 # Nombre de catégories
+
+
 # Diagrammes courbes et histogrammes
 #Top Selling Stock et Low Quantity Stock.
 #L’objectif est de calculer ces indicateurs côté back-end et de les afficher de façon attrayante côté front-end.
