@@ -50,7 +50,7 @@ class OrderSerializer (serializers.ModelSerializer):
     class Meta :
         model = Order
         fields = [
-                'quantity', 'order_date', 'created_at', 'update_at', 'expected_date', 
+                'id', 'quantity', 'order_date', 'created_at', 'update_at', 'expected_date', 
                 'status', 'order_value', 'received', 'received_date', 
                 'user', 'user_id', 'store', 'store_id', 'product', 'product_id', 
                 'supplier', 'supplier_id'
