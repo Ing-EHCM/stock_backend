@@ -1,5 +1,6 @@
 from django.db import models
 
+
 # Create your models here.
 
 class Supplier(models.Model):
@@ -38,6 +39,11 @@ class Supplier(models.Model):
         blank= True,
         verbose_name= 'Logo'
     )
+
+    @property
+    def on_the_way (self):
+        on_the_way = self.supplier_order.filter(status = 'Confirmed').aggregate(models.Sum('quantity'))['quantity__sum'] or 0 # type: ignore
+        return on_the_way
 
     class Meta :
         verbose_name = "Supplier"

@@ -1,12 +1,18 @@
-from django.shortcuts import render
+from rest_framework.views import APIView
 
-from rest_framework import viewsets
+from rest_framework.response import Response
 
-from dashboard.models import Dashboard
-from dashboard.serializers import DashboardSerializer
+from dashboard.services import get_products_stats
 
 # Create your views here.
 
-class DashboardViewSet (viewsets.ModelViewSet):
-    queryset = Dashboard.objects.all()
-    serializer_class = DashboardSerializer
+class DashboardView (APIView):
+
+    def get (self, request) :
+        stats = get_products_stats()
+
+        return Response (stats)
+
+
+    
+    

@@ -1,5 +1,6 @@
 from django.db import models
 
+from stores.models import Store
 from suppliers.models import Supplier
 
 # Create your models here.
@@ -20,7 +21,6 @@ class Category (models.Model):
         return self.name
 
 
-
 class Product (models.Model):
 
     name = models.CharField(
@@ -38,6 +38,11 @@ class Product (models.Model):
         max_digits=10,
         decimal_places=2,
         verbose_name="Selling Price"
+    )
+
+    unit = models.CharField(
+        max_length=10,
+        verbose_name= "unit of product"
     )
 
 
@@ -94,4 +99,93 @@ class Product (models.Model):
     
     def __str__ (self) :
         return self.name
+    
+    @property
+    def stock_quantity (self):
+        entries = self.movement_product.filter(movement_type = "ENTRY").aggregate(models.Sum('quantity'))['quantity__sum'] or 0 # type: ignore
+        releases = self.movement_product.filter(movement_type = "RELEASE").aggregate(models.Sum('quantity'))['quantity__sum'] or 0 # type: ignore
+        return entries - releases
+
+
+class StockMovement (models.Model):
+
+    quantity = models.PositiveIntegerField(
+        verbose_name= "Quantity",
+    )
+
+    TYPE_CHOICES = [
+        ('RELEASE', 'release'),
+        ('ENTRY', 'entry'),
+    ]
+
+    movement_type = models.CharField(
+        max_length=10,
+        choices= TYPE_CHOICES,
+        verbose_name= "Movement Type"
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True,
+        verbose_name= "Created date"
+    )
+
+    updated_at = models.DateTimeField(
+        auto_now=True,
+        verbose_name= "Updated date"
+    )
+
+    product = models.ForeignKey(
+        Product,
+        on_delete= models.CASCADE,
+        verbose_name= "Product",
+        related_name= "movement_product"
+    )
+
+    store = models.ForeignKey(
+        Store,
+        on_delete= models.CASCADE,
+        verbose_name= "Store "
+    )
+
+    class Meta :
+        verbose_name = "Stock Movement"
+        verbose_name_plural = "Stock Movements"
+        ordering = ['-created_at']
+
+    def __str__ (self):
+        return f'{self.movement_type} - {self.product.name}'
+    
+    
+    def save(self, *args, **kwargs) :
+
+        """
+            Enregistre un mouvement de stock.
+            Si entrée de stock, on ajoute,
+            Si sortie de stock, on retire 
+        """
+
+        # On vérifie s'il s'agit d'un modification
+        if self.pk:
+            old = StockMovement.objects.get(pk = self.pk)
+
+            # On commence d'abord par corriger les précédents enregistrements
+            if self.movement_type == 'ENTRY':
+                self.product.quantity -= old.quantity
+            elif self.movement_type== 'RELEASE':
+                self.product.quantity += old.quantity
+
+        # On enregistre les données données 
+        if self.movement_type == 'ENTRY':
+            self.product.quantity += self.quantity
+        elif self.movement_type== 'RELEASE':
+            self.product.quantity -= self.quantity
+
+        # Enregistrement du produit 
+        self.product.save()
+
+        # Enregistrement du mouvement 
+        super().save(*args, **kwargs)
+
+
+    
     
