@@ -8,7 +8,7 @@ class CustomerUserSerializer(serializers.ModelSerializer):
 
     class Meta :
         model = CustomerUser
-        fields = ['username', 'email', 'password', 'first_name', 'last_name']
+        fields = ['id', 'username', 'email', 'password', 'first_name', 'last_name']
         extra_kwargs = {'password': {'write_only': True}}
 
     

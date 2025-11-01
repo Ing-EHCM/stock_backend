@@ -1,28 +1,45 @@
 
-def summary():
-    pass
 
-def get_number_of_sales () :
-    pass
+from products.models import Product, Category
+from suppliers.models import Supplier
 
-def get_number_of_purchases ():
-    pass
 
-def get_sales_revenue ():
-    pass
+def get_products_stats() :
 
-def get_cost_of_purchases ():
-    pass
+    categories = Category.objects.all()
+    products = Product.objects.all()
+    
+    number_of_categories = categories.count()
+    number_of_products = products.count()
+    
+    number_product_out_of_stock = products.filter(status = 'Out_Stock').count()
 
-def get_quantity_in_stock ():
-    pass
+    data = {
+        'number_of_categories' : number_of_categories,
+        'number_of_products' : number_of_products,
+        'number_product_out_of_stock' : number_product_out_of_stock,
+    }
 
-def get_quantity_on_order ():
-    pass
+    return data
 
-def get_number_of_suppliers ():
-    pass
 
-def get_number_of_categories():
-    pass
+def get_suppliers_stats():
+
+    suppliers = Supplier.objects.all()
+
+    number_of_suppliers = suppliers.count()
+
+    data = {
+        'number_of_suppliers' : number_of_suppliers
+    }
+
+    return data
+
+def get_orders_stats() :
+
+    data = {
+        'number_of_suppliers' : 0
+    }
+
+    return data
 

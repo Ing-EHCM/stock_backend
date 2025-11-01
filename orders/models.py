@@ -34,6 +34,7 @@ class Order (models.Model) :
     )
 
     STATUS_CHOICES = [
+        ('ordered', 'Ordered'),
         ('delivered', 'Delivered'),
         ('returned', 'Returned'),
         ('delayed', 'Delayed'),
@@ -94,3 +95,5 @@ class Order (models.Model) :
 
     def __str__ (self):
         return self.order_date
+
+

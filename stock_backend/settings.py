@@ -48,6 +48,7 @@ INSTALLED_APPS = [
     'stores',
     'dashboard',
     'reports',
+    'sales',
 ]
 
 MIDDLEWARE = [

@@ -1,0 +1,65 @@
+
+Le stock ne doit augmenter qu’à la
+réception effective
+
+
+    #Product.objects.aggregate(sum('quantity'))['quantity_sum'] 
+    #livraison effectuée,
+    #indication des commandes retardées ou retournées.
+    #number_of_sales 
+    #number_of_purchases
+    #sales_revenue
+    #cost_of_purchases
+    #Ventes (7 derniers jours)
+    #quantity_on_order
+    #Coût des ventes sur 7j
+    #Achats (7 derniers jours)
+    #Commandes en retard
+    #Commandes retournées
+    #Produits en rupture (Low/Out of stock)
+
+    le stock reste inchangé tant que la commande n’est pas livrée
+    On peut trier par date ou filtrer par statut si besoin 
+    (ex: montrer d’abord celles “On the way”).
+
+    créer une nouvelle commande. Processus : valider le produit, la quantité (>0), le fournisseur. 
+    Par cohérence, s’assurer que le fournisseur correspond bien au produit 
+    (si on a un supplier_id sur product, vérifier que product.supplier_id == supplier_id 
+    qu’on nous passe, sinon c’est une commande chez un fournisseur qui n’est pas censé 
+    fournir ce produit – on peut néanmoins autoriser si on envisage multi-fournisseur).
+
+    Lors de la création d’une commande, ne pas encore modifier le stock du produit. Le stock ne doit augmenter qu’à la
+réception effective
+
+Si on dépasse la date prévue sans marquer reçu, on pourrait passer auto en “Delayed”.
+
+GET /api/orders – Liste des commandes (possibilité de filtrer par statut via query param, ex ?status=pending pour celles non livrées).
+●
+
+
+
+
+
+
+
+
+    
+    def create(self, request, *args, **kwargs):
+        print("📥 Données reçues :", request.data)
+        serializer = self.get_serializer(data=request.data)
+        if not serializer.is_valid():
+            print("❌ Erreurs serializer :", serializer.errors)
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        return super().create(request, *args, **kwargs)
+
+
+        order_quantity_tobereceived = serializers.IntegerField()
+        total_quantity_confirmed = serializers.IntegerField()
+
+        
+    #  number_of_categories = Category.objects.all().count()
+    # number_of_products = Product.objects.all().count()
+    # number_of_suppliers = Supplier.objects.all().count()
+    # quantity_in_hand =   90
+    # order_quantity_tobereceived = Order.objects.all().filter(status = 'Delivered').count()
+    # total_quantity_confirmed = Order.objects.all().filter(status ='confirmed').count()

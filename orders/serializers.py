@@ -4,12 +4,11 @@ from django.urls import path, include
 
 from rest_framework import serializers
 
+from orders.models import Order
 from products.models import Product
 from products.serializers import ProductSerializer
 from stores.models import Store
 from stores.serializers import StoreSerializer
-
-from .models import Order
 
 from users.models import CustomerUser
 from users.serializers import CustomerUserSerializer
