@@ -105,6 +105,21 @@ class Product (models.Model):
         entries = self.movement_product.filter(movement_type = "ENTRY").aggregate(models.Sum('quantity'))['quantity__sum'] or 0 # type: ignore
         releases = self.movement_product.filter(movement_type = "RELEASE").aggregate(models.Sum('quantity'))['quantity__sum'] or 0 # type: ignore
         return entries - releases
+    
+    @property 
+    def product_status (self) :
+        status = ''
+        if self.quantity > 0 and self.quantity >= self.threshold:
+            status = 'In_Stock'
+        elif self.quantity < self.threshold:
+            status = 'Low_Stock'
+        else :
+            status = 'Out_Stock'
+        return status
+    
+    def save(self, *args, **kwargs):
+        self.status = self.product_status
+        super().save(*args, **kwargs)
 
 
 class StockMovement (models.Model):

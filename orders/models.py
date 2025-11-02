@@ -95,5 +95,12 @@ class Order (models.Model) :
 
     def __str__ (self):
         return self.order_date
+    
+    
+    def mark_as_reveived (self) :
+        self.received = True
+       
+
+         
 
 

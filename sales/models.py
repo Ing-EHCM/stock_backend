@@ -21,6 +21,18 @@ class Sale (models.Model) :
         verbose_name=" sale quantity"
     )
 
+    buying_price = models.PositiveIntegerField(
+        verbose_name="Buying Price"
+    )
+
+    selling_price = models.PositiveIntegerField(
+        verbose_name="Selling Price"
+    )
+
+    selling_value = models.PositiveIntegerField(
+        verbose_name="Selling value"
+    )
+
     created_at = models.DateTimeField(
         auto_now_add= True,
         verbose_name= "created date",
@@ -54,9 +66,17 @@ class Sale (models.Model) :
         return f'{self.name}'
 
 
-    @property
-    def selling_value (self) :
-        return self.quantity * self.product.selling_price
+    def save(self, *args, **kwargs):
+        if not self.buying_price:
+            self.buying_price = self.product.buying_price
+
+        if not self.selling_price:
+            self.selling_price = self.product.selling_price
+
+        if not self.selling_value:
+            self.selling_value = self.quantity * self.product.selling_price
+            
+        super().save(*args, **kwargs)
 
 
     
