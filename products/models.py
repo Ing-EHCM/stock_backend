@@ -9,6 +9,7 @@ from suppliers.models import Supplier
 class Category (models.Model):
     name = models.CharField(
         max_length=100,
+        unique= True,
         verbose_name="Category"
     )
 
@@ -89,7 +90,7 @@ class Product (models.Model):
     supplier = models.ForeignKey(
         Supplier,
         on_delete=models.CASCADE,
-        related_name='product'
+        related_name='product_supplier'
     )
 
     class Meta :
@@ -102,16 +103,17 @@ class Product (models.Model):
     
     @property
     def stock_quantity (self):
-        entries = self.movement_product.filter(movement_type = "ENTRY").aggregate(models.Sum('quantity'))['quantity__sum'] or 0 # type: ignore
-        releases = self.movement_product.filter(movement_type = "RELEASE").aggregate(models.Sum('quantity'))['quantity__sum'] or 0 # type: ignore
-        return entries - releases
+        # entries = self.movement_product.filter(movement_type = "ENTRY").aggregate(models.Sum('quantity'))['quantity__sum'] or 0 # type: ignore
+        # releases = self.movement_product.filter(movement_type = "RELEASE").aggregate(models.Sum('quantity'))['quantity__sum'] or 0 # type: ignore
+        # return entries - releases
+        return self.quantity
     
     @property 
     def product_status (self) :
         status = ''
         if self.quantity > 0 and self.quantity >= self.threshold:
             status = 'In_Stock'
-        elif self.quantity < self.threshold:
+        elif self.quantity > 0 and self.quantity < self.threshold:
             status = 'Low_Stock'
         else :
             status = 'Out_Stock'

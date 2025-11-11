@@ -13,7 +13,6 @@ class Sale (models.Model) :
     )
 
     sale_date = models.DateTimeField(
-        auto_now_add= True,
         verbose_name= "sale date"
     )
 
@@ -75,6 +74,10 @@ class Sale (models.Model) :
 
         if not self.selling_value:
             self.selling_value = self.quantity * self.product.selling_price
+        
+        self.product.quantity -= self.quantity
+        print(self.product.quantity)
+        self.product.save()
             
         super().save(*args, **kwargs)
 

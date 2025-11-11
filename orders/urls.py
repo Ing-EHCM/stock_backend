@@ -6,7 +6,7 @@ from orders.views import OrderViewSet
 
 
 router = DefaultRouter()
-router.register(r'orders', OrderViewSet)
+router.register(r'orders', OrderViewSet, basename='order')
 
 urlpatterns = [
     path('', include(router.urls))

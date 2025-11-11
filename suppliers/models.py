@@ -40,10 +40,23 @@ class Supplier(models.Model):
         verbose_name= 'Logo'
     )
 
+    created_at = models.DateTimeField(
+        auto_now_add= True,
+        verbose_name= "Created date"
+    )
+
+    updated_at = models.DateTimeField(
+        auto_now_add= True,
+        verbose_name= "Created date"
+    )
+
+     
+
     @property
     def on_the_way (self):
-        on_the_way = self.supplier_order.filter(status = 'Confirmed').aggregate(models.Sum('quantity'))['quantity__sum'] or 0 # type: ignore
-        return on_the_way
+        on_the_way_quantity = self.supplier_order.filter(status = 'confirmed').aggregate(models.Sum('quantity'))['quantity__sum'] or 0 # type: ignore
+        on_the_way_cost = self.supplier_order.filter(status = 'confirmed').aggregate(models.Sum('order_value'))['order_value__sum'] or 0 # type: ignore
+        return {'on_the_way_quantity' : on_the_way_quantity , 'on_the_way_cost' : on_the_way_cost}
 
     class Meta :
         verbose_name = "Supplier"
