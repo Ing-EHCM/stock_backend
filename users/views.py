@@ -1,3 +1,5 @@
+from rest_framework.permissions import AllowAny
+
 from rest_framework import viewsets
 
 from users.models import CustomerUser
@@ -15,9 +17,12 @@ class CustomerUserViewSet (viewsets.ModelViewSet):
     queryset = CustomerUser.objects.all()
     serializer_class = CustomerUserSerializer
 
+
 CustomerUser = get_user_model()
 
 class LoginView (APIView):
+
+    permission_classes = [AllowAny]
 
     def post (self, request) :
 
@@ -59,6 +64,7 @@ class LoginView (APIView):
         return Response ({'message' : 'identifiant incorrect'}, status=status.HTTP_401_UNAUTHORIZED)
                 
 class RegisterView (APIView):
+    permission_classes = [AllowAny] 
 
     def post(self, request):
         serializer = CustomerUserSerializer(data=request.data)

@@ -1,4 +1,4 @@
-from rest_framework import viewsets, status
+from rest_framework import viewsets
 from .models import Category, Product, StockMovement
 from .serializers import CategorySerializer, ProductSerializer, StockMovementSerializer
 
@@ -15,4 +15,5 @@ class ProductViewSet (viewsets.ModelViewSet) :
 class StockMovementViewSet (viewsets.ModelViewSet):
     queryset = StockMovement.objects.all()
     serializer_class = StockMovementSerializer
+
     

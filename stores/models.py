@@ -4,6 +4,11 @@ from django.db import models
 
 class Store (models.Model):
 
+    branch = models.CharField(
+        max_length= 50,
+        verbose_name='Branch'
+    )
+
     name = models.CharField(
         max_length= 50,
         verbose_name='Name'

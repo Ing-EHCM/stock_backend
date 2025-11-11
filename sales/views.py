@@ -1,4 +1,5 @@
-from rest_framework import viewsets, status
+
+from rest_framework import viewsets
 
 from sales.models import Sale
 from sales.serializers import SaleSerializer
