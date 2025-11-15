@@ -6,7 +6,7 @@ from suppliers.models import Supplier
 # Create your models here.
 
 
-class Category (models.Model):
+class Category(models.Model):
     name = models.CharField(
         max_length=100,
         unique= True,
@@ -22,9 +22,10 @@ class Category (models.Model):
         return self.name
 
 
-class Product (models.Model):
+class Product(models.Model):
 
     name = models.CharField(
+        unique=True,
         max_length=50,
         verbose_name='Name'
     )
@@ -59,6 +60,11 @@ class Product (models.Model):
         verbose_name="Expiration Date"
     )
 
+    image_name = models.CharField(
+        max_length=50,
+        verbose_name='Image name'
+    )
+
     created_at = models.DateTimeField(
         auto_now_add=True,
         verbose_name="Created Date"
@@ -83,13 +89,13 @@ class Product (models.Model):
 
     category = models.ForeignKey(
         Category,
-        on_delete=models.CASCADE,
+        on_delete=models.PROTECT,
         related_name='product_category'
     )
 
     supplier = models.ForeignKey(
         Supplier,
-        on_delete=models.CASCADE,
+        on_delete=models.PROTECT,
         related_name='product_supplier'
     )
 
@@ -110,21 +116,25 @@ class Product (models.Model):
     
     @property 
     def product_status (self) :
-        status = ''
         if self.quantity > 0 and self.quantity >= self.threshold:
-            status = 'In_Stock'
+            return 'In_Stock'
         elif self.quantity > 0 and self.quantity < self.threshold:
-            status = 'Low_Stock'
+            return 'Low_Stock'
         else :
-            status = 'Out_Stock'
-        return status
-    
+            return 'Out_Stock'
+
+
     def save(self, *args, **kwargs):
         self.status = self.product_status
         super().save(*args, **kwargs)
 
 
-class StockMovement (models.Model):
+class StockMovement(models.Model):
+
+    description = models.CharField(
+        max_length=250,
+        verbose_name= "description"
+    )
 
     quantity = models.PositiveIntegerField(
         verbose_name= "Quantity",
@@ -153,14 +163,14 @@ class StockMovement (models.Model):
 
     product = models.ForeignKey(
         Product,
-        on_delete= models.CASCADE,
+        on_delete= models.PROTECT,
         verbose_name= "Product",
         related_name= "movement_product"
     )
 
     store = models.ForeignKey(
         Store,
-        on_delete= models.CASCADE,
+        on_delete= models.PROTECT,
         verbose_name= "Store "
     )
 
@@ -195,6 +205,8 @@ class StockMovement (models.Model):
         if self.movement_type == 'ENTRY':
             self.product.quantity += self.quantity
         elif self.movement_type== 'RELEASE':
+            if self.product.quantity < self.quantity:
+                raise ValueError(f"Cannot release {self.quantity} items. Only {self.product.quantity} available.")
             self.product.quantity -= self.quantity
 
         # Enregistrement du produit 

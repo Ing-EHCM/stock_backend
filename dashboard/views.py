@@ -3,6 +3,7 @@ from rest_framework.permissions import IsAuthenticated
 from django.db.models import Sum
 
 from orders.models import Order
+from products.models import Product
 from sales.models import Sale
 
 from rest_framework.views import APIView
@@ -23,8 +24,10 @@ class CategoriesStatsView (APIView):
     
 class ProductsStatsView (APIView):
 
-    def get (self, request) :
+    def get (self, request, *args, **kwargs) :
+
         products_stats = products.get_products_stats()
+
         return Response (products_stats)
     
 
@@ -277,8 +280,10 @@ class OrderSummaryByMonthView (generics.GenericAPIView):
     # Désactivation des renderer 
     renderer_classes = [renderers.JSONRenderer]
 
-    def get (self, request, filtered):
-
+    def get (self, request, *args, **kwargs):
+        
+        filtered = request.query_params.get("filtered")
+        
         orders =  Order.objects
 
         if filtered == 'ordered':

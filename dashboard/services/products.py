@@ -10,7 +10,7 @@ def get_products_stats() :
     total_products = products.count()
 
     # Sommes de toutes les quantités de produits
-    quantity_in_hand = products.aggregate(quantity_sum = Sum('quantity'))['quantity_sum'] or 0
+    quantity_in_hand = products.aggregate(total = Sum('quantity'))['total'] or 0
     
     # Nombre de product en rupture 
     outStockCount = products.filter(Q(status = 'Out_Stock')).count()
@@ -25,14 +25,14 @@ def get_products_stats() :
     lists = []
 
     for p in Low_quantity_products:
-        obj = {'nom' : p.name , 'remain' : p.stock_quantity, 'category' : p.category.name, 'image' : ''}
-        lists.append(obj)
-
-    list_products = Product.objects.all()
+        lists.append({
+                'nom' : p.name , 
+                'remain' : p.stock_quantity, 
+                'category' : p.category.name, 
+                'image' : p.image_name
+            })
+    
         
-    # Remaining Stock
-    product_all = products.all()
-
     data = {
         'total_products' : total_products,
         'quantity_in_hand' :quantity_in_hand,
@@ -42,4 +42,8 @@ def get_products_stats() :
     }
 
     return data
+
+
+
+    
 

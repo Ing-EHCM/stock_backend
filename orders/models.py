@@ -5,6 +5,7 @@ from products.models import Product
 from stores.models import Store
 from suppliers.models import Supplier
 from users.models import CustomerUser
+from utils.validate import validate_date
 
 # Create your models here.
 
@@ -29,10 +30,14 @@ class Order (models.Model) :
     'edit':    {OrderStatus.RETURNED, OrderStatus.CONFIRMED, OrderStatus.RECEIVED, OrderStatus.DELAYED},
     }
 
+    description = models.CharField(
+        max_length=250,
+        verbose_name= "order description"
+    )
 
     quantity = models.PositiveIntegerField(
         verbose_name="Quantity of order",
-        default= 100,
+        default= 1,
     )
 
     order_date = models.DateTimeField(
@@ -40,16 +45,15 @@ class Order (models.Model) :
     )
 
     created_at = models.DateTimeField(
-        auto_now=True,
+        auto_now_add=True,
         verbose_name= "Created Date"
     )
-    update_at = models.DateTimeField(
+    updated_at = models.DateTimeField(
         auto_now=True,
         verbose_name= "Update Date"
     )
 
     expected_date = models.DateTimeField(
-        auto_now_add=True,
         verbose_name= "Expected date"
     )
 
@@ -61,6 +65,8 @@ class Order (models.Model) :
     )
 
     order_value = models.PositiveIntegerField(
+        blank=True,
+        null=True,
         verbose_name="Order value",
     )
 
@@ -74,30 +80,35 @@ class Order (models.Model) :
         verbose_name="Received date"
     )
 
+    notify = models.BooleanField(
+        blank=True,
+        verbose_name= "Notify the date of delivery"
+    )
+
     user = models.ForeignKey(
         CustomerUser,
-        on_delete=models.CASCADE,
+        on_delete=models.PROTECT,
         verbose_name="User",
         related_name= 'user_order'
     )
 
     store = models.ForeignKey(
         Store,
-        on_delete=models.CASCADE,
+        on_delete=models.PROTECT,
         verbose_name='Store',
         related_name='store_order'
     )
 
     product = models.ForeignKey(
         Product,
-        on_delete=models.CASCADE,
+        on_delete=models.PROTECT,
         verbose_name='Product',
         related_name='product_order'
     )
 
     supplier = models.ForeignKey(
         Supplier,
-        on_delete=models.CASCADE,
+        on_delete=models.PROTECT,
         verbose_name='Supplier',
         related_name='supplier_order'
     )
@@ -108,7 +119,8 @@ class Order (models.Model) :
         ordering = ['-created_at']
 
     def __str__ (self):
-        return self.order_date
+        return f'{self.description}- Order {self.pk}'
+    
     
     def can_be (self, action):
         if action not in self.FORBIDDEN_STATUSES:
@@ -116,14 +128,43 @@ class Order (models.Model) :
         return self.status not in self.FORBIDDEN_STATUSES[action]
     
     def mark_as_received (self) :
-        if self.status == "delivered" and not self.received:
+        """
+        Marque la commande comme reçue si elle a été livrée.
+        Met à jour le stock du produit et la date de réception.
+        """
+        if self.status == OrderStatus.DELIVERED and not self.received:
+            # Mise à jour du stock du produit
             self.product.quantity += self.quantity
             self.product.save()
+
+             # Mise à jour de la commande
             self.received = True
             self.received_date = timezone.now()
-            self.save()
-        else:
-            return
+
+             # Sauvegarde directe sans risque de boucle et limité uniquement aux champs indiqués
+            super().save(update_fields=['received', 'received_date'])
+
+
+    def save(self, *args, **kwargs) :
+
+        """
+        Sauvegarde de la commande avec validation des dates,
+        calcul de order_value et vérification de la quantité.
+        """
+        
+         # Vérification que la quantité est positive
+        if self.quantity <=0:
+            raise ValueError("Quantity must be positive")
+        
+        # Validation des dates pour s'assurer qu'elles sont 'aware'
+        self.order_date = validate_date(self.order_date)
+        self.expected_date = validate_date(self.expected_date)
+
+        # Calcul automatique de order_value si non fourni
+        if self.order_value is None:
+            self.order_value = self.product.buying_price * self.quantity
+        
+        super().save(*args, **kwargs)
     
     
     

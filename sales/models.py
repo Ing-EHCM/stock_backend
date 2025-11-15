@@ -2,6 +2,7 @@ from django.db import models
 
 from products.models import Product
 from users.models import CustomerUser
+from utils.validate import validate_date
 
 # Create your models here.
 
@@ -21,14 +22,20 @@ class Sale (models.Model) :
     )
 
     buying_price = models.PositiveIntegerField(
+        null=True,
+        blank=True,
         verbose_name="Buying Price"
     )
 
     selling_price = models.PositiveIntegerField(
+        null=True,
+        blank=True,
         verbose_name="Selling Price"
     )
 
     selling_value = models.PositiveIntegerField(
+        null=True,
+        blank=True,
         verbose_name="Selling value"
     )
 
@@ -44,14 +51,14 @@ class Sale (models.Model) :
 
     product = models.ForeignKey(
         Product,
-        on_delete=models.CASCADE,
+        on_delete=models.PROTECT,
         verbose_name= "product saled",
         related_name= "sale_product"
     )
 
     user = models.ForeignKey(
         CustomerUser,
-        on_delete=models.CASCADE,
+        on_delete=models.PROTECT,
         verbose_name= "user sale",
         related_name= "sale_user"
     )
@@ -66,17 +73,24 @@ class Sale (models.Model) :
 
 
     def save(self, *args, **kwargs):
-        if not self.buying_price:
+
+        # Validation de la date
+        self.sale_date = validate_date(self.sale_date)
+
+        if self.buying_price is None:
             self.buying_price = self.product.buying_price
 
-        if not self.selling_price:
+        if self.selling_price is None:
             self.selling_price = self.product.selling_price
 
-        if not self.selling_value:
+        if self.selling_value is None:
             self.selling_value = self.quantity * self.product.selling_price
         
+        # ✅ Mise à jour du stock
+        if self.product.quantity < self.quantity:
+            raise ValueError("Quantité insuffisante en stock")
+        
         self.product.quantity -= self.quantity
-        print(self.product.quantity)
         self.product.save()
             
         super().save(*args, **kwargs)
