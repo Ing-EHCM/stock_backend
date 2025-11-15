@@ -15,19 +15,19 @@ def get_orders_stats() :
     # Date il y a 7 jours 
     seven_days_ago = today - timedelta(days=7)
 
-    orders_all = Order.objects.all()
+    orders_all = Order.objects
 
     orders_last_7_days = Order.objects.filter(order_date__gte = seven_days_ago)
 
-    orders = orders_last_7_days
+    orders = orders_all
 
-    # Nombre de Commandes sur les 7 derniers jours 
+    # Nombre de Commandes sur la période
     total_orders = orders.count()
 
-    # Coût des commandes des 7 dernières années 
+    # Coût des commandes sur la période
     cost = 0
-    for order in orders:
-        cost += order.order_value
+    for order in orders.all():
+        cost += (order.order_value or 0)
 
     # # Commandes en retard
     # number_order_delayed = orders.filter(
@@ -39,16 +39,19 @@ def get_orders_stats() :
     #     ).aggregate(order_value_sum = Sum('order_value'))['order_value_sum'] or 0
     
     # Commandes retournées
-    returned_cost = orders.filter(Q(status = 'returned')).aggregate(order_value_sum = Sum('order_value'))['order_value_sum'] or 0
+    returned_cost = orders.filter(Q(status = 'returned')).aggregate(total = Sum('order_value'))['total'] or 0
     total_returned = orders.filter(Q(status = 'returned')).count()
 
     # Commandes totales en cours(non encore reçu, ou retournée)
-    to_be_received = orders.filter(
-        ~Q(status = 'delivered') & ~Q(status = 'returned')).aggregate(quantity_sum = Sum('quantity'))['quantity_sum'] or 0
+    to_be_received = (orders.filter(
+            ~Q(status = 'received') & 
+            ~Q(status = 'returned'))
+            .aggregate(total = Sum('quantity'))['total'] or 0
+        )
     
     # Commandes totales annulées
     cancelled = orders.filter(
-        Q(status = 'cancelled')).aggregate(quantity_sum = Sum('quantity'))['quantity_sum'] or 0
+        Q(status = 'cancelled')).aggregate(total = Sum('quantity'))['total'] or 0
     
     # Commandes passées récemment 
     ordered = orders.filter(Q(status = 'ordered')).count()

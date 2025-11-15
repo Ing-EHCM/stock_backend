@@ -25,5 +25,5 @@ urlpatterns = [
     path('dashboard/week_order', OrderByWeekView.as_view(), name='orders_week_stats'),
     path('dashboard/day_order', OrderByDayView.as_view(), name='orders_day_stats'),
     path('dashboard/hour_order', OrderByHourView.as_view(), name='orders_hour_stats'),
-    path('dashboard/month_summary_order/<str:filtered>/', OrderSummaryByMonthView.as_view(), name='orders_summary_stats'),
+    path('dashboard/month_summary_order/', OrderSummaryByMonthView.as_view(), name='orders_summary_stats'),
 ]
